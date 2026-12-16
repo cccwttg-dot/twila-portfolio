@@ -1,0 +1,1190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Twila OS 虚构数据交互演示。所有人物、对话、目标与进度均为虚构，不连接真实数据库。">
+  <meta name="color-scheme" content="light">
+  <title>Twila OS — 虚构数据交互演示</title>
+  <style>
+    :root {
+      --paper: #f3f0e8;
+      --paper-strong: #fbfaf6;
+      --ink: #16201b;
+      --muted: #657069;
+      --line: rgba(22, 32, 27, 0.14);
+      --line-strong: rgba(22, 32, 27, 0.25);
+      --sage: #dfe9da;
+      --sage-strong: #b9c9b0;
+      --orange: #e85b3f;
+      --orange-soft: #fff0ea;
+      --yellow: #f1d37f;
+      --white: #fff;
+      --shadow: 0 18px 55px rgba(22, 32, 27, 0.09);
+      --radius: 18px;
+      --sans: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      --serif: "Songti SC", "STSong", Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    textarea {
+      font: inherit;
+    }
+
+    button,
+    a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid var(--line);
+      background: rgba(251, 250, 246, 0.92);
+      backdrop-filter: blur(16px);
+    }
+
+    .topbar__inner {
+      width: min(calc(100% - 32px), 1180px);
+      min-height: 68px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--ink);
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+    }
+
+    .brand__mark {
+      width: 29px;
+      height: 29px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--ink);
+      color: white;
+      font-family: Georgia, serif;
+      font-size: 18px;
+      font-style: italic;
+    }
+
+    .demo-badge {
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--yellow);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: 0.04em;
+    }
+
+    .back-link {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 12px;
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      color: var(--ink);
+    }
+
+    .shell {
+      width: min(calc(100% - 32px), 1180px);
+      min-height: calc(100vh - 68px);
+      margin: 0 auto;
+      padding: 24px 0 42px;
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .sidebar {
+      align-self: start;
+      position: sticky;
+      top: 92px;
+      min-width: 0;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper-strong);
+    }
+
+    .sidebar__label {
+      display: block;
+      padding: 7px 10px 10px;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .nav-list {
+      display: grid;
+      gap: 3px;
+    }
+
+    .nav-button {
+      width: 100%;
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .nav-button:hover {
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .nav-button.active {
+      background: var(--sage);
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .nav-icon {
+      width: 20px;
+      height: 20px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      font-size: 10px;
+    }
+
+    .sidebar__footer {
+      margin-top: 14px;
+      padding: 12px 8px 3px;
+      border-top: 1px solid var(--line);
+    }
+
+    .sidebar__footer p {
+      margin: 0 0 9px;
+      color: var(--muted);
+      font-size: 9px;
+      line-height: 1.55;
+    }
+
+    .reset-button {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      background: transparent;
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .reset-button:hover {
+      background: var(--ink);
+      color: white;
+    }
+
+    .workspace {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--paper-strong);
+      box-shadow: var(--shadow);
+    }
+
+    .workspace__bar {
+      min-height: 46px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .workspace__bar i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--line-strong);
+    }
+
+    .workspace__bar span {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .panel {
+      display: none;
+      min-height: 640px;
+      padding: 32px;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .panel__head {
+      margin-bottom: 26px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 22px;
+    }
+
+    .eyebrow {
+      margin: 0 0 5px;
+      color: var(--orange);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .panel h1,
+    .panel h2,
+    .panel h3,
+    .panel p {
+      margin-top: 0;
+    }
+
+    .panel__head h1 {
+      margin-bottom: 4px;
+      font-size: 25px;
+      letter-spacing: -0.035em;
+    }
+
+    .panel__head p {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .count-badge {
+      flex: 0 0 auto;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .chat {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .messages {
+      min-height: 360px;
+      display: grid;
+      align-content: start;
+      gap: 15px;
+    }
+
+    .message-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .message-row.user {
+      justify-content: flex-end;
+    }
+
+    .avatar {
+      flex: 0 0 auto;
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--ink);
+      color: white;
+      font-family: var(--serif);
+      font-size: 13px;
+    }
+
+    .bubble {
+      max-width: 82%;
+      padding: 12px 15px;
+      border: 1px solid var(--line);
+      border-radius: 16px 16px 16px 5px;
+      background: white;
+      font-size: 13px;
+      line-height: 1.75;
+    }
+
+    .user .bubble {
+      border: 0;
+      border-radius: 16px 16px 5px 16px;
+      background: var(--ink);
+      color: white;
+    }
+
+    .insight {
+      margin: 2px 0 0 40px;
+      padding: 13px 15px;
+      border-left: 2px solid var(--orange);
+      border-radius: 0 11px 11px 0;
+      background: var(--orange-soft);
+      font-size: 11px;
+    }
+
+    .insight strong {
+      display: block;
+      margin-bottom: 3px;
+      color: #943522;
+      font-size: 10px;
+    }
+
+    .quick-prompts {
+      margin: 20px 0 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .quick-prompts button {
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--paper);
+      color: var(--muted);
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    .quick-prompts button:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .composer {
+      padding: 8px;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      border: 1px solid var(--line-strong);
+      border-radius: 17px;
+      background: white;
+    }
+
+    .composer textarea {
+      width: 100%;
+      min-height: 42px;
+      max-height: 110px;
+      padding: 9px 8px;
+      resize: none;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .send-button,
+    .primary-button,
+    .small-button {
+      border: 0;
+      border-radius: 999px;
+      background: var(--ink);
+      color: white;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .send-button {
+      flex: 0 0 auto;
+      padding: 9px 15px;
+      font-size: 11px;
+    }
+
+    .send-button:disabled,
+    .small-button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .mock-note {
+      margin-top: 11px;
+      color: var(--muted);
+      font-size: 9px;
+      text-align: center;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 13px;
+    }
+
+    .card {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: white;
+    }
+
+    .card.featured {
+      border-color: var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 750;
+      letter-spacing: 0.05em;
+    }
+
+    .status::before {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--yellow);
+      content: "";
+    }
+
+    .status.progressing::before,
+    .status.done::before {
+      background: #6f9363;
+    }
+
+    .status.stuck::before {
+      background: var(--orange);
+    }
+
+    .status.decided::before {
+      background: #5e8292;
+    }
+
+    .card h2 {
+      margin-bottom: 9px;
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .card p {
+      margin-bottom: 16px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    .card__rule {
+      margin: 15px 0;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .card__rule span {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--muted);
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .card__actions {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .small-button {
+      padding: 7px 11px;
+      font-size: 10px;
+    }
+
+    .small-button.secondary {
+      border: 1px solid var(--line-strong);
+      background: transparent;
+      color: var(--ink);
+    }
+
+    .progress-track {
+      height: 6px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: var(--sage);
+    }
+
+    .progress-track i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--orange);
+      transition: width 240ms ease;
+    }
+
+    .progress-label {
+      margin-top: 7px;
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .person-grid,
+    .model-grid,
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 13px;
+    }
+
+    .person-portrait {
+      width: 52px;
+      height: 52px;
+      margin-bottom: 25px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--ink);
+      border-radius: 50%;
+      background: var(--sage);
+      font-family: var(--serif);
+      font-size: 19px;
+    }
+
+    .prediction {
+      margin-top: 13px;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--orange-soft);
+      color: #813021;
+    }
+
+    .hypothesis {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: white;
+    }
+
+    .hypothesis__top {
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .hypothesis h2 {
+      min-height: 54px;
+    }
+
+    .confidence {
+      margin: 13px 0 7px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 10px;
+    }
+
+    .confidence .progress-track {
+      flex: 1;
+    }
+
+    .evidence {
+      margin: 13px 0 0;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: var(--paper);
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.65;
+    }
+
+    .stat {
+      min-height: 140px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: white;
+    }
+
+    .stat.dark {
+      background: var(--ink);
+      color: white;
+    }
+
+    .stat.sage {
+      background: var(--sage);
+    }
+
+    .stat__label {
+      display: block;
+      margin-bottom: 28px;
+      color: var(--muted);
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .stat.dark .stat__label {
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    .stat strong {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 17px;
+      line-height: 1.4;
+    }
+
+    .stat small {
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .stat.dark small {
+      color: rgba(255, 255, 255, 0.58);
+    }
+
+    .timeline {
+      grid-column: 1 / -1;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: white;
+    }
+
+    .timeline h2 {
+      margin-bottom: 15px;
+      font-size: 13px;
+    }
+
+    .timeline-row {
+      padding: 11px 0;
+      display: grid;
+      grid-template-columns: 65px 1fr;
+      border-top: 1px solid var(--line);
+      gap: 10px;
+      font-size: 10px;
+    }
+
+    .timeline-row span:first-child {
+      color: var(--muted);
+    }
+
+    .restore-message {
+      display: none;
+      margin: 0 0 16px;
+      padding: 10px 12px;
+      border: 1px solid #96ad8d;
+      border-radius: 10px;
+      background: var(--sage);
+      font-size: 11px;
+    }
+
+    @media (max-width: 820px) {
+      .shell {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .sidebar {
+        position: static;
+        padding: 10px;
+      }
+
+      .sidebar__label,
+      .sidebar__footer {
+        display: none;
+      }
+
+      .nav-list {
+        display: flex;
+        overflow-x: auto;
+      }
+
+      .nav-button {
+        flex: 0 0 auto;
+        width: auto;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .topbar__inner,
+      .shell {
+        width: min(calc(100% - 20px), 1180px);
+      }
+
+      .demo-badge {
+        display: none;
+      }
+
+      .panel {
+        padding: 22px 16px;
+      }
+
+      .card-grid,
+      .person-grid,
+      .model-grid,
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .bubble {
+        max-width: 88%;
+      }
+
+      .insight {
+        margin-left: 0;
+      }
+
+      .panel__head {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="index.html">
+        <span class="brand__mark">T</span>
+        <span>Twila OS</span>
+      </a>
+      <span class="demo-badge">虚构数据 · 无后端 Demo</span>
+      <a class="back-link" href="index.html">← 返回作品介绍</a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <aside class="sidebar" aria-label="演示导航">
+      <span class="sidebar__label">Fictional workspace</span>
+      <nav class="nav-list">
+        <button class="nav-button active" type="button" data-view="chat"><span class="nav-icon">对</span>对话</button>
+        <button class="nav-button" type="button" data-view="loops"><span class="nav-icon">L</span>Loops</button>
+        <button class="nav-button" type="button" data-view="experiments"><span class="nav-icon">实</span>实验</button>
+        <button class="nav-button" type="button" data-view="people"><span class="nav-icon">人</span>人物</button>
+        <button class="nav-button" type="button" data-view="self"><span class="nav-icon">我</span>自我</button>
+        <button class="nav-button" type="button" data-view="status"><span class="nav-icon">态</span>状态</button>
+      </nav>
+      <div class="sidebar__footer">
+        <p>所有数据仅存在当前页面内存中，刷新或重置后恢复初始示例。</p>
+        <button class="reset-button" id="reset-demo" type="button">重置虚构数据</button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <div class="workspace__bar" aria-hidden="true">
+        <i></i><i></i><i></i>
+        <span>Product demo · Fictional data only</span>
+      </div>
+
+      <section class="panel active" data-panel="chat" aria-labelledby="chat-title">
+        <div class="panel__head">
+          <div>
+            <p class="eyebrow">Conversation · 对话示例</p>
+            <h1 id="chat-title">对话</h1>
+            <p>这是确定性演示回复，不会调用任何真实 AI 服务。</p>
+          </div>
+          <span class="count-badge">示例对话</span>
+        </div>
+
+        <div class="chat">
+          <div class="messages" id="messages" aria-live="polite">
+            <div class="message-row">
+              <span class="avatar">T</span>
+              <div class="bubble">你好，这里是一个虚构的 Twila 演示空间。这里的对话、记忆与记录都不会接触真实数据。最近有什么想聊聊的吗？</div>
+            </div>
+            <div class="message-row user">
+              <div class="bubble">最近事情很多，我可能又要暂停每周的写作时间了。</div>
+            </div>
+            <div class="message-row">
+              <span class="avatar">T</span>
+              <div class="bubble">你之前把写作描述成一个保留表达空间的方式。现在想暂停，可能是一种现实调整，也可能又出现了以前那种“忙起来反而更安心”的模式。更接近哪一种？</div>
+            </div>
+            <div class="insight">
+              <strong>可能的一致性变化 · 示例线索，不是结论</strong>
+              当前行动：暂停写作　/　关联方向：保留稳定的自主表达时间
+            </div>
+          </div>
+
+          <div class="quick-prompts" aria-label="示例问题">
+            <button type="button" data-prompt="我想试试每天写 10 分钟，能把它变成一个实验吗？">把它变成实验</button>
+            <button type="button" data-prompt="其实我只是太累了，想先休息一阵。">其实只是想休息</button>
+            <button type="button" data-prompt="为什么你总是能注意到这种矛盾？">为什么会这样回应</button>
+          </div>
+
+          <form class="composer" id="chat-form">
+            <textarea id="chat-input" rows="1" maxlength="300" aria-label="输入虚构演示消息" placeholder="输入任何内容，体验固定示例回复…"></textarea>
+            <button class="send-button" id="send-button" type="submit">发送</button>
+          </form>
+          <p class="mock-note">Demo 不联网 · 回复由页面内置规则生成 · 所有内容均为虚构</p>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="loops" aria-labelledby="loops-title">
+        <p class="restore-message">已恢复初始虚构数据。</p>
+        <div class="panel__head">
+          <div>
+            <p class="eyebrow">Open Loops · 未结事项</p>
+            <h1 id="loops-title">Loops</h1>
+            <p>把还没想清楚的问题放在这里，并追踪它的变化。</p>
+          </div>
+          <span class="count-badge">2 个示例</span>
+        </div>
+        <div class="card-grid">
+          <article class="card featured" data-loop-card="travel">
+            <span class="status progressing" data-loop-status>推进中 · 示例问题</span>
+            <h2>是否接受一个需要频繁出差的新机会？</h2>
+            <p>机会本身有吸引力，但可能影响稳定创作时间。还没有到必须决定的时候。</p>
+            <div class="card__rule"><span>下一步</span>先写下最在意的三个生活条件，再逐项对照。</div>
+            <div class="card__actions">
+              <button class="small-button" type="button" data-loop-action="travel">推进到下一状态</button>
+              <button class="small-button secondary" type="button" data-loop-action="travel" data-reset-loop>恢复示例状态</button>
+            </div>
+          </article>
+          <article class="card" data-loop-card="alone">
+            <span class="status" data-loop-status>在想 · 示例问题</span>
+            <h2>要不要重新安排每周的独处时间？</h2>
+            <p>担心日程太满后，又只剩被动恢复，但没有必要马上制定严格计划。</p>
+            <div class="card__rule"><span>下一步</span>回想上一周，哪个时间段最像真正的休息。</div>
+            <div class="card__actions">
+              <button class="small-button" type="button" data-loop-action="alone">推进到下一状态</button>
+              <button class="small-button secondary" type="button" data-loop-action="alone" data-reset-loop>恢复示例状态</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="experiments" aria-labelledby="experiments-title">
+        <div class="panel__head">
+          <div>
+            <p class="eyebrow">Experiments · 行为实验</p>
+            <h1 id="experiments-title">实验</h1>
+            <p>不是打卡，而是用一个小行动验证一个假设。</p>
+          </div>
+          <span class="count-badge">2 个示例</span>
+        </div>
+        <div class="card-grid">
+          <article class="card featured" data-experiment="writing">
+            <span class="status progressing" data-experiment-status>进行中 · 5 / 7 天</span>
+            <h2>接下来 7 天，起床后自由写作 10 分钟</h2>
+            <p>验证：不追求产出时，是否能重新建立稳定的表达习惯。</p>
+            <div class="progress-track"><i data-progress="writing" style="width: 71.4286%"></i></div>
+            <div class="progress-label"><span data-progress-label="writing">已完成 5 天</span><span>目标 7 天</span></div>
+            <div class="card__actions">
+              <button class="small-button" type="button" data-experiment-action="progress">记录一次进展</button>
+              <button class="small-button secondary" type="button" data-experiment-action="complete">提前结束并复盘</button>
+            </div>
+          </article>
+          <article class="card">
+            <span class="status done">已完成 · 部分有效</span>
+            <h2>工作日晚上为日程留出 30 分钟空白</h2>
+            <p>实际结果：有三天下班后明显不那么急促，但临时会议仍然会打破留白。</p>
+            <div class="card__rule"><span>结论</span>方向可能有效，但需要把“不可占用”明确写进日程。</div>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="people" aria-labelledby="people-title">
+        <div class="panel__head">
+          <div>
+            <p class="eyebrow">People · 重要关系</p>
+            <h1 id="people-title">人物</h1>
+            <p>区分客观信息、行为观察与 AI 假设。以下人物完全虚构。</p>
+          </div>
+          <span class="count-badge">2 个虚构人物</span>
+        </div>
+        <div class="person-grid">
+          <article class="card">
+            <div class="person-portrait">A</div>
+            <span class="status">导师 · 熟悉</span>
+            <h2>示例人物 A</h2>
+            <div class="card__rule"><span>沟通特点</span>直接、信息密度高，更习惯先讨论结论。</div>
+            <div class="card__rule"><span>最近互动</span>一次讨论中，主动询问了长期方向，而非眼前绩效。</div>
+            <p class="prediction"><strong>AI 假设 · 58%</strong><br>可能更看重可以长期复用的能力积累。</p>
+          </article>
+          <article class="card">
+            <div class="person-portrait">B</div>
+            <span class="status">朋友 · 亲密</span>
+            <h2>示例人物 B</h2>
+            <div class="card__rule"><span>沟通特点</span>先接住情绪，再讨论具体问题。</div>
+            <div class="card__rule"><span>关系变化</span>最近一次交流中，开始更坦率地讨论彼此的时间边界。</div>
+            <p class="prediction"><strong>AI 假设 · 46%</strong><br>在直接表达需求时，关系反而可能更稳定。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="self" aria-labelledby="self-title">
+        <div class="panel__head">
+          <div>
+            <p class="eyebrow">Self Model · 自我模型</p>
+            <h1 id="self-title">自我</h1>
+            <p>事实、假设与证据分开保存。你可以手动验证一个演示假设怎样变化。</p>
+          </div>
+          <span class="count-badge">虚构示例</span>
+        </div>
+        <div class="model-grid">
+          <article class="hypothesis">
+            <div class="hypothesis__top"><span>假设 #07 · 卡点</span><span>示例状态</span></div>
+            <h2>同时承担太多承诺时，可能会用“忙碌”换来确定感。</h2>
+            <div class="confidence">
+              <div class="progress-track"><i id="confidence-bar" style="width: 72%"></i></div>
+              <strong id="confidence-value">72%</strong>
+            </div>
+            <div class="evidence" id="evidence-text">相关证据 3 条：临时接任务后推迟计划；空闲时反复寻找新待办；没有安排的周末被描述为“有点空”。</div>
+            <div class="card__actions">
+              <button class="small-button" type="button" id="support-evidence">增加支持证据</button>
+              <button class="small-button secondary" type="button" id="counter-evidence">增加相反证据</button>
+            </div>
+          </article>
+          <article class="card">
+            <span class="status done">已确认 · 示例事实</span>
+            <h2>希望保留可以自主安排的时间</h2>
+            <p>这不是 AI 推断，而是用户在多次示例对话中明确表达的内容。</p>
+            <div class="card__rule"><span>来源</span>示例对话与一次计划复盘。</div>
+            <div class="card__rule"><span>设计原则</span>事实不会因为出现反证自动改变；假设可以。</div>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="status" aria-labelledby="status-title">
+        <div class="panel__head">
+          <div>
+            <p class="eyebrow">Overview · 个人状态</p>
+            <h1 id="status-title">状态</h1>
+            <p>汇总示例目标、现实约束、开放问题与最近变化。</p>
+          </div>
+          <span class="count-badge">Dashboard 示例</span>
+        </div>
+        <div class="stats-grid">
+          <article class="stat dark">
+            <span class="stat__label">示例目标</span>
+            <strong>建立更稳定的创作节奏</strong>
+            <small>季度方向 · 虚构记录</small>
+          </article>
+          <article class="stat sage">
+            <span class="stat__label">示例约束</span>
+            <strong>工作日可自由支配约 2 小时</strong>
+            <small>需要避免同时开启过多承诺</small>
+          </article>
+          <article class="stat">
+            <span class="stat__label">进行中</span>
+            <strong>2 个 Loops · 1 个实验</strong>
+            <small>所有进度均为演示状态</small>
+          </article>
+          <article class="stat">
+            <span class="stat__label">最近更新</span>
+            <strong>假设 #07 的置信度发生变化</strong>
+            <small>可以在“自我”页面手动增加证据</small>
+          </article>
+          <article class="timeline">
+            <h2>虚构时间线</h2>
+            <div class="timeline-row"><span>示例日</span><span>记录了一次重要选择，以及当时的考虑。</span></div>
+            <div class="timeline-row"><span>示例日</span><span>一个实验完成：结果不是全有或全无。</span></div>
+            <div class="timeline-row"><span>示例日</span><span>一项旧假设被用户主动修正。</span></div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const navButtons = [...document.querySelectorAll("[data-view]")];
+      const panels = [...document.querySelectorAll("[data-panel]")];
+      const messages = document.getElementById("messages");
+      const form = document.getElementById("chat-form");
+      const input = document.getElementById("chat-input");
+      const sendButton = document.getElementById("send-button");
+
+      function showView(view) {
+        navButtons.forEach((button) => button.classList.toggle("active", button.dataset.view === view));
+        panels.forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === view));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      navButtons.forEach((button) => button.addEventListener("click", () => showView(button.dataset.view)));
+
+      const promptButtons = [...document.querySelectorAll("[data-prompt]")];
+      promptButtons.forEach((button) => button.addEventListener("click", () => {
+        input.value = button.dataset.prompt;
+        input.focus();
+      }));
+
+      function appendMessage(role, text, insight = "") {
+        const row = document.createElement("div");
+        row.className = `message-row ${role === "user" ? "user" : ""}`;
+        if (role === "assistant") {
+          const avatar = document.createElement("span");
+          avatar.className = "avatar";
+          avatar.textContent = "T";
+          row.append(avatar);
+        }
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        bubble.textContent = text;
+        row.append(bubble);
+        messages.append(row);
+        if (insight) {
+          const note = document.createElement("div");
+          note.className = "insight";
+          note.innerHTML = `<strong>演示提示</strong>${insight}`;
+          messages.append(note);
+        }
+      }
+
+      function mockReply(text) {
+        if (/实验|试试|计划/.test(text)) {
+          return {
+            reply: "可以把它先当成一个最小实验：明确要验证什么，只做几天，再根据实际结果修正。要不要把“10 分钟自由写作”当作行动，把“这能帮助我恢复表达习惯”当作假设？",
+            insight: "这里演示“对话 → 实验”的连接。真实产品会先征求确认，再写入记录。"
+          };
+        }
+        if (/累|休息|难过|焦虑/.test(text)) {
+          return {
+            reply: "听起来你现在更需要的是先把节奏放慢一点，而不是立刻找到最优解。如果只是暂时休息，这不一定是偏离长期方向；重要的是你知道自己在什么时候回来。",
+            insight: "先回应感受和处境，不急着把情绪当成需要提取的数据。"
+          };
+        }
+        if (/为什么|怎么/.test(text)) {
+          return {
+            reply: "因为这里会同时参考两类内容：你现在实际说的话，以及过去被用户确认过的长期方向。两者不一致时，它只提出一个可讨论的线索，不会把它当成结论。",
+            insight: "观察与假设分开，最终判断始终由用户确认。"
+          };
+        }
+        return {
+          reply: "我听到了。你似乎正在权衡一个眼前更轻松的选择，和一个长期更在意的东西。可以先不急着决定：对你来说，现在最难放弃的是什么？",
+          insight: "这是内置的固定示例回复，用于展示长期记忆型产品可能如何回应。"
+        };
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const text = input.value.trim();
+        if (!text || sendButton.disabled) return;
+        appendMessage("user", text);
+        input.value = "";
+        sendButton.disabled = true;
+        sendButton.textContent = "演示中…";
+        window.setTimeout(() => {
+          const result = mockReply(text);
+          appendMessage("assistant", result.reply, result.insight);
+          sendButton.disabled = false;
+          sendButton.textContent = "发送";
+          messages.lastElementChild?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }, 520);
+      });
+
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.shiftKey) {
+          event.preventDefault();
+          form.requestSubmit();
+        }
+      });
+
+      const loopLabels = ["在想", "推进中", "卡住", "已决", "已关闭"];
+      const loopClasses = ["", "progressing", "stuck", "decided", "done"];
+      const loopStates = { travel: 1, alone: 0 };
+
+      function renderLoop(key) {
+        const label = document.querySelector(`[data-loop-card="${key}"] [data-loop-status]`);
+        const state = loopStates[key];
+        label.className = `status ${loopClasses[state]}`;
+        label.textContent = `${loopLabels[state]} · 示例问题`;
+      }
+
+      document.querySelectorAll("[data-loop-action]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const key = button.dataset.loopAction;
+          if (button.hasAttribute("data-reset-loop")) {
+            loopStates[key] = key === "travel" ? 1 : 0;
+          } else {
+            loopStates[key] = (loopStates[key] + 1) % loopLabels.length;
+          }
+          renderLoop(key);
+        });
+      });
+
+      let writingProgress = 5;
+      const writingStatus = document.querySelector('[data-experiment="writing"] [data-experiment-status]');
+      const writingBar = document.querySelector('[data-progress="writing"]');
+      const writingLabel = document.querySelector('[data-progress-label="writing"]');
+      const writingButtons = [...document.querySelectorAll('[data-experiment-action]')];
+
+      function renderExperiment() {
+        const percent = Math.min(100, (writingProgress / 7) * 100);
+        writingBar.style.width = `${percent}%`;
+        writingLabel.textContent = `已完成 ${writingProgress} 天`;
+        writingStatus.textContent = writingProgress >= 7 ? "已完成 · 示例结果" : `进行中 · ${writingProgress} / 7 天`;
+        writingStatus.className = `status ${writingProgress >= 7 ? "done" : "progressing"}`;
+        writingButtons.forEach((button) => {
+          button.disabled = writingProgress >= 7;
+        });
+      }
+
+      writingButtons.forEach((button) => button.addEventListener("click", () => {
+        writingProgress = button.dataset.experimentAction === "complete" ? 7 : Math.min(7, writingProgress + 1);
+        renderExperiment();
+      }));
+
+      let confidence = 72;
+      let evidenceCount = 3;
+      const confidenceBar = document.getElementById("confidence-bar");
+      const confidenceValue = document.getElementById("confidence-value");
+      const evidenceText = document.getElementById("evidence-text");
+
+      function renderConfidence(delta, type) {
+        confidence = Math.max(0, Math.min(100, confidence + delta));
+        evidenceCount += 1;
+        confidenceBar.style.width = `${confidence}%`;
+        confidenceValue.textContent = `${confidence}%`;
+        evidenceText.textContent = `相关证据 ${evidenceCount} 条：最新增加了一条${type}证据。此变化只发生在当前演示页面，刷新后恢复初始值。`;
+      }
+
+      document.getElementById("support-evidence").addEventListener("click", () => renderConfidence(6, "支持"));
+      document.getElementById("counter-evidence").addEventListener("click", () => renderConfidence(-9, "相反"));
+      document.getElementById("reset-demo").addEventListener("click", () => window.location.reload());
+      renderExperiment();
+    })();
+  </script>
+</body>
+</html>

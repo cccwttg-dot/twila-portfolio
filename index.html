@@ -1,0 +1,2476 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Twila OS 是一个属于个人的 AI Growth System，通过 Memory、Agents 与 Growth 帮助人长期学习和成长。">
+  <meta name="color-scheme" content="light">
+  <title>Twila OS — 个人 AI Growth System</title>
+  <style>
+    :root {
+      --paper: #f3f0e8;
+      --paper-strong: #fbfaf6;
+      --ink: #16201b;
+      --ink-soft: #4d5a53;
+      --line: rgba(22, 32, 27, 0.15);
+      --line-strong: rgba(22, 32, 27, 0.28);
+      --sage: #b9c9b0;
+      --sage-light: #e1eadb;
+      --orange: #e85b3f;
+      --orange-light: #ffd7cb;
+      --yellow: #efc866;
+      --blue: #b8cbd5;
+      --white: #ffffff;
+      --shadow: 0 24px 70px rgba(22, 32, 27, 0.11);
+      --radius-lg: 28px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+      --max: 1160px;
+      --sans: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      --serif: "Songti SC", "STSong", Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.65;
+    }
+
+    body::before {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        linear-gradient(rgba(22, 32, 27, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(22, 32, 27, 0.035) 1px, transparent 1px);
+      background-size: 44px 44px;
+      content: "";
+      mask-image: linear-gradient(to bottom, black, transparent 66%);
+    }
+
+    a {
+      color: inherit;
+    }
+
+    button,
+    a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 100;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--white);
+      transform: translateY(-160%);
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 1px solid transparent;
+      background: rgba(243, 240, 232, 0.84);
+      backdrop-filter: blur(18px);
+      transition: border-color 180ms ease, background 180ms ease;
+    }
+
+    .topbar.scrolled {
+      border-color: var(--line);
+      background: rgba(243, 240, 232, 0.94);
+    }
+
+    .topbar__inner {
+      width: min(calc(100% - 40px), var(--max));
+      min-height: 72px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand__mark {
+      width: 29px;
+      height: 29px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: Georgia, serif;
+      font-size: 18px;
+      font-style: italic;
+    }
+
+    .topbar nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-left: auto;
+    }
+
+    .topbar nav a {
+      color: var(--ink-soft);
+      font-size: 13px;
+      text-decoration: none;
+    }
+
+    .topbar nav a:hover {
+      color: var(--ink);
+    }
+
+    .print-button {
+      min-height: 38px;
+      padding: 8px 16px;
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .print-button:hover {
+      background: var(--ink);
+      color: var(--white);
+    }
+
+    .hero {
+      overflow: hidden;
+      padding: 86px 0 74px;
+    }
+
+    .container {
+      width: min(calc(100% - 40px), var(--max));
+      margin: 0 auto;
+    }
+
+    .hero__layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.91fr) minmax(430px, 1.09fr);
+      align-items: center;
+      gap: clamp(34px, 6vw, 88px);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 22px;
+      color: var(--ink-soft);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--orange);
+      content: "";
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      max-width: 720px;
+      margin-bottom: 26px;
+      font-size: clamp(48px, 6vw, 80px);
+      font-weight: 690;
+      letter-spacing: -0.065em;
+      line-height: 1.03;
+    }
+
+    .hero h1 em {
+      color: var(--orange);
+      font-family: var(--serif);
+      font-weight: 500;
+    }
+
+    .keep-together {
+      white-space: nowrap;
+    }
+
+    .mobile-break {
+      display: none;
+    }
+
+    .hero__lead {
+      max-width: 570px;
+      margin-bottom: 34px;
+      color: var(--ink-soft);
+      font-size: clamp(17px, 1.9vw, 21px);
+      line-height: 1.8;
+    }
+
+    .hero__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .button {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 20px;
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--white);
+      font-weight: 650;
+      text-decoration: none;
+    }
+
+    .button--ghost {
+      background: transparent;
+      color: var(--ink);
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+    }
+
+    .hero__note {
+      margin: 22px 0 0;
+      color: var(--ink-soft);
+      font-size: 12px;
+    }
+
+    .hero__note strong {
+      color: var(--ink);
+    }
+
+    .hero-stage {
+      position: relative;
+      min-height: 570px;
+      display: grid;
+      place-items: center;
+    }
+
+    .hero-stage::before {
+      position: absolute;
+      width: 430px;
+      height: 430px;
+      border: 1px solid var(--line-strong);
+      border-radius: 50%;
+      content: "";
+    }
+
+    .hero-stage::after {
+      position: absolute;
+      width: 520px;
+      height: 520px;
+      border: 1px dashed rgba(22, 32, 27, 0.12);
+      border-radius: 50%;
+      content: "";
+    }
+
+    .app-window {
+      position: relative;
+      z-index: 2;
+      width: min(100%, 530px);
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      border-radius: 24px;
+      background: var(--paper-strong);
+      box-shadow: var(--shadow);
+      transform: rotate(1.4deg);
+    }
+
+    .app-window__bar {
+      height: 46px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .app-window__bar i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--line-strong);
+    }
+
+    .app-window__bar span {
+      margin-left: auto;
+      color: var(--ink-soft);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .mini-layout {
+      min-height: 440px;
+      display: grid;
+      grid-template-columns: 112px 1fr;
+    }
+
+    .mini-sidebar {
+      padding: 22px 14px;
+      border-right: 1px solid var(--line);
+      color: var(--ink-soft);
+      font-size: 9px;
+    }
+
+    .mini-brand {
+      display: block;
+      margin-bottom: 26px;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .mini-nav {
+      display: grid;
+      gap: 7px;
+    }
+
+    .mini-nav span {
+      padding: 6px 7px;
+      border-radius: 6px;
+    }
+
+    .mini-nav .active {
+      background: var(--sage-light);
+      color: var(--ink);
+      font-weight: 650;
+    }
+
+    .mini-chat {
+      padding: 24px 22px 20px;
+    }
+
+    .mini-chat__title {
+      margin-bottom: 20px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .bubble {
+      max-width: 89%;
+      margin-bottom: 11px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      font-size: 11px;
+      line-height: 1.65;
+    }
+
+    .bubble--user {
+      margin-left: auto;
+      border-bottom-right-radius: 4px;
+      background: var(--ink);
+      color: white;
+    }
+
+    .bubble--ai {
+      border: 1px solid var(--line);
+      border-bottom-left-radius: 4px;
+      background: white;
+    }
+
+    .mini-insight {
+      margin-top: 17px;
+      padding: 12px;
+      border-left: 2px solid var(--orange);
+      border-radius: 0 10px 10px 0;
+      background: #fff3ee;
+      font-size: 9px;
+      line-height: 1.55;
+    }
+
+    .mini-insight strong {
+      display: block;
+      margin-bottom: 3px;
+      color: #9e321f;
+      font-size: 9px;
+    }
+
+    .floating-tag {
+      position: absolute;
+      z-index: 3;
+      padding: 9px 13px;
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      background: var(--paper-strong);
+      box-shadow: 4px 5px 0 var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .floating-tag--one {
+      top: 56px;
+      right: 8px;
+      transform: rotate(4deg);
+    }
+
+    .floating-tag--two {
+      bottom: 64px;
+      left: 0;
+      transform: rotate(-4deg);
+    }
+
+    .disclaimer {
+      padding: 15px 0;
+      border-block: 1px solid var(--line-strong);
+      background: var(--yellow);
+    }
+
+    .disclaimer p {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: 0.02em;
+      text-align: center;
+    }
+
+    section {
+      padding: 105px 0;
+    }
+
+    section[id] {
+      scroll-margin-top: 84px;
+    }
+
+    .section-heading {
+      max-width: 820px;
+      margin-bottom: 52px;
+    }
+
+    .section-heading h2 {
+      margin-bottom: 18px;
+      font-size: clamp(34px, 4.5vw, 58px);
+      font-weight: 680;
+      letter-spacing: -0.055em;
+      line-height: 1.08;
+    }
+
+    .section-heading p {
+      max-width: 650px;
+      margin-bottom: 0;
+      color: var(--ink-soft);
+      font-size: 18px;
+    }
+
+    .section-heading--center {
+      margin-inline: auto;
+      text-align: center;
+    }
+
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .problem-card {
+      min-height: 260px;
+      padding: 27px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: rgba(251, 250, 246, 0.58);
+    }
+
+    .problem-card:nth-child(2) {
+      transform: translateY(18px);
+    }
+
+    .problem-card__number {
+      margin-bottom: 52px;
+      color: var(--ink-soft);
+      font-family: Georgia, serif;
+      font-size: 15px;
+      font-style: italic;
+    }
+
+    .problem-card h3 {
+      margin-bottom: 10px;
+      font-size: 20px;
+      letter-spacing: -0.025em;
+    }
+
+    .problem-card p {
+      margin-bottom: 0;
+      color: var(--ink-soft);
+      font-size: 14px;
+    }
+
+    .origin-note {
+      margin: 0 0 48px;
+      padding: 26px 30px;
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      align-items: start;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--orange);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      background: rgba(251, 250, 246, 0.7);
+      gap: 20px;
+    }
+
+    .origin-note__label {
+      padding-top: 2px;
+      color: var(--orange);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .origin-note p {
+      max-width: 880px;
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 16px;
+      line-height: 1.9;
+    }
+
+    .manifesto {
+      padding: 112px 0;
+      background: var(--ink);
+      color: var(--paper-strong);
+    }
+
+    .manifesto__layout {
+      display: grid;
+      grid-template-columns: 0.8fr 1.2fr;
+      align-items: start;
+      gap: 70px;
+    }
+
+    .manifesto .eyebrow {
+      color: rgba(255, 255, 255, 0.58);
+    }
+
+    .manifesto__quote {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(36px, 5vw, 65px);
+      font-weight: 500;
+      letter-spacing: -0.035em;
+      line-height: 1.24;
+    }
+
+    .manifesto__quote em {
+      color: var(--orange-light);
+    }
+
+    .manifesto__aside {
+      padding-top: 9px;
+    }
+
+    .manifesto__aside p {
+      max-width: 440px;
+      color: rgba(255, 255, 255, 0.68);
+      font-size: 17px;
+    }
+
+    .values {
+      display: grid;
+      gap: 14px;
+      margin-top: 34px;
+    }
+
+    .value {
+      padding-top: 14px;
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      border-top: 1px solid rgba(255, 255, 255, 0.17);
+      gap: 12px;
+    }
+
+    .value span {
+      color: var(--orange-light);
+      font-family: Georgia, serif;
+      font-size: 13px;
+      font-style: italic;
+    }
+
+    .value strong {
+      display: block;
+      font-size: 14px;
+    }
+
+    .value small {
+      color: rgba(255, 255, 255, 0.57);
+      font-size: 12px;
+    }
+
+    .loop {
+      background: var(--paper-strong);
+    }
+
+    .loop-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .loop-step {
+      position: relative;
+      min-height: 245px;
+      padding: 24px 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--paper);
+    }
+
+    .loop-step:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      top: 24px;
+      right: -20px;
+      z-index: 2;
+      width: 26px;
+      height: 26px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--orange);
+      color: white;
+      font-size: 12px;
+    }
+
+    .loop-step__icon {
+      width: 38px;
+      height: 38px;
+      margin-bottom: 49px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--sage-light);
+    }
+
+    .loop-step h3 {
+      margin-bottom: 8px;
+      font-size: 17px;
+    }
+
+    .loop-step p {
+      margin-bottom: 0;
+      color: var(--ink-soft);
+      font-size: 13px;
+    }
+
+    .architecture-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .architecture-grid .loop-step {
+      min-height: 310px;
+    }
+
+    .architecture-grid .loop-step__icon {
+      margin-bottom: 34px;
+    }
+
+    .loop-step__en {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--orange);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .system-cycle {
+      margin-top: 30px;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--paper);
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .system-cycle i {
+      color: var(--orange);
+      font-size: 15px;
+      font-style: normal;
+    }
+
+    .growth-areas {
+      background: var(--paper);
+    }
+
+    .roadmap-note {
+      margin-bottom: 24px;
+      padding: 15px 18px;
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      border: 1px solid rgba(22, 32, 27, 0.22);
+      border-radius: var(--radius-sm);
+      background: var(--yellow);
+      font-size: 12px;
+    }
+
+    .roadmap-note strong {
+      flex: 0 0 auto;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .growth-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .growth-card {
+      min-height: 320px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--paper-strong);
+    }
+
+    .growth-card--sage {
+      background: var(--sage-light);
+    }
+
+    .growth-card--dark {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--white);
+    }
+
+    .growth-card--yellow {
+      background: #f5df9e;
+    }
+
+    .growth-card--orange {
+      background: var(--orange-light);
+    }
+
+    .growth-card__code {
+      margin-bottom: 65px;
+      color: var(--ink-soft);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.13em;
+    }
+
+    .growth-card--dark .growth-card__code {
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    .growth-card h3 {
+      margin-bottom: 12px;
+      font-size: 23px;
+      letter-spacing: -0.035em;
+    }
+
+    .growth-card p {
+      margin-bottom: 25px;
+      color: var(--ink-soft);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .growth-card--dark p {
+      color: rgba(255, 255, 255, 0.67);
+    }
+
+    .growth-card__focus {
+      margin-top: auto;
+      padding-top: 13px;
+      border-top: 1px solid var(--line-strong);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .growth-card--dark .growth-card__focus {
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .features {
+      padding-bottom: 70px;
+    }
+
+    .feature {
+      display: grid;
+      grid-template-columns: 0.72fr 1.28fr;
+      align-items: center;
+      gap: clamp(40px, 7vw, 90px);
+      padding: 68px 0;
+      border-top: 1px solid var(--line-strong);
+    }
+
+    .feature--reverse {
+      grid-template-columns: 1.28fr 0.72fr;
+    }
+
+    .feature--reverse .feature__copy {
+      order: 2;
+    }
+
+    .feature--reverse .feature__visual {
+      order: 1;
+    }
+
+    .feature__tag {
+      display: inline-block;
+      margin-bottom: 22px;
+      padding: 5px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .feature__copy h3 {
+      margin-bottom: 16px;
+      font-size: clamp(31px, 3.8vw, 47px);
+      font-weight: 680;
+      letter-spacing: -0.045em;
+      line-height: 1.12;
+    }
+
+    .feature__copy > p {
+      margin-bottom: 22px;
+      color: var(--ink-soft);
+      font-size: 16px;
+    }
+
+    .feature__points {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 13px;
+    }
+
+    .feature__points li {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .feature__points li::before {
+      flex: 0 0 auto;
+      color: var(--orange);
+      content: "↗";
+      font-weight: 800;
+    }
+
+    .feature__visual {
+      min-width: 0;
+    }
+
+    .demo {
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-lg);
+      background: var(--paper-strong);
+      box-shadow: var(--shadow);
+    }
+
+    .demo__top {
+      min-height: 48px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink-soft);
+      font-size: 10px;
+    }
+
+    .demo__top strong {
+      color: var(--ink);
+      font-size: 11px;
+      letter-spacing: 0.03em;
+    }
+
+    .demo__body {
+      padding: 25px;
+    }
+
+    .demo-chat {
+      display: grid;
+      gap: 13px;
+    }
+
+    .chat-row {
+      display: flex;
+      gap: 9px;
+    }
+
+    .chat-row--user {
+      justify-content: flex-end;
+    }
+
+    .avatar {
+      flex: 0 0 auto;
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--ink);
+      color: white;
+      font-family: Georgia, serif;
+      font-size: 13px;
+      font-style: italic;
+    }
+
+    .chat-bubble {
+      max-width: 76%;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 15px 15px 15px 4px;
+      background: white;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .chat-row--user .chat-bubble {
+      border: 0;
+      border-radius: 15px 15px 4px 15px;
+      background: var(--ink);
+      color: white;
+    }
+
+    .insight-card {
+      margin-top: 18px;
+      padding: 15px 16px;
+      border: 1px solid #efb7a7;
+      border-radius: 13px;
+      background: #fff3ee;
+    }
+
+    .insight-card__label {
+      margin-bottom: 6px;
+      color: #9e321f;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .insight-card p {
+      margin: 0;
+      font-size: 11px;
+      line-height: 1.65;
+    }
+
+    .insight-card small {
+      display: block;
+      margin-top: 9px;
+      color: var(--ink-soft);
+      font-size: 9px;
+    }
+
+    .model-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+
+    .model-tabs span {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--paper);
+      color: var(--ink-soft);
+      font-size: 10px;
+    }
+
+    .model-tabs .selected {
+      background: var(--ink);
+      color: white;
+    }
+
+    .hypothesis {
+      padding: 21px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: white;
+    }
+
+    .hypothesis__meta {
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      color: var(--ink-soft);
+      font-size: 9px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .hypothesis h4 {
+      margin: 0 0 17px;
+      font-size: 17px;
+      line-height: 1.45;
+    }
+
+    .confidence {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 12px;
+      font-size: 10px;
+    }
+
+    .confidence__bar {
+      height: 5px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: var(--sage-light);
+    }
+
+    .confidence__bar i {
+      display: block;
+      width: 72%;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--orange);
+    }
+
+    .evidence-list {
+      margin-top: 15px;
+      padding: 15px;
+      border-radius: 12px;
+      background: var(--paper);
+    }
+
+    .evidence-list strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 10px;
+    }
+
+    .evidence-list p {
+      margin: 0 0 6px;
+      color: var(--ink-soft);
+      font-size: 10px;
+    }
+
+    .evidence-list p:last-child {
+      margin-bottom: 0;
+    }
+
+    .loop-demo {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 13px;
+    }
+
+    .loop-item {
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: white;
+    }
+
+    .loop-item--featured {
+      border-color: var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      transform: translateY(-4px);
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 13px;
+      color: var(--ink-soft);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .status::before {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--yellow);
+      content: "";
+    }
+
+    .status--green::before {
+      background: #6f9363;
+    }
+
+    .loop-item h4 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .loop-item p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 10px;
+    }
+
+    .loop-item__next {
+      margin-top: 15px;
+      padding-top: 11px;
+      border-top: 1px solid var(--line);
+    }
+
+    .experiment-card {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: white;
+    }
+
+    .experiment-card__title {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .experiment-card h4 {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .experiment-card .pill {
+      flex: 0 0 auto;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--sage-light);
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .experiment-card dl {
+      margin: 20px 0 0;
+      display: grid;
+      gap: 0;
+    }
+
+    .experiment-card dl div {
+      padding: 11px 0;
+      display: grid;
+      grid-template-columns: 70px 1fr;
+      border-top: 1px solid var(--line);
+      gap: 15px;
+      font-size: 10px;
+    }
+
+    .experiment-card dt {
+      color: var(--ink-soft);
+    }
+
+    .experiment-card dd {
+      margin: 0;
+    }
+
+    .people-demo {
+      display: grid;
+      grid-template-columns: 145px 1fr;
+      gap: 13px;
+    }
+
+    .person-card,
+    .person-detail {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: white;
+    }
+
+    .person-card {
+      background: var(--sage-light);
+    }
+
+    .person-card__portrait {
+      width: 58px;
+      height: 58px;
+      margin-bottom: 32px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--ink);
+      border-radius: 50%;
+      background: var(--paper);
+      font-family: var(--serif);
+      font-size: 20px;
+    }
+
+    .person-card h4 {
+      margin: 0 0 4px;
+      font-size: 13px;
+    }
+
+    .person-card p,
+    .person-detail p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 9px;
+    }
+
+    .person-detail__row {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .person-detail__row:first-child {
+      padding-top: 0;
+    }
+
+    .person-detail__row:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .person-detail__label {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--ink-soft);
+      font-size: 8px;
+      font-weight: 750;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .person-detail__value {
+      font-size: 11px;
+    }
+
+    .person-prediction {
+      padding: 10px;
+      border-radius: 9px;
+      background: #fff3ee;
+      color: #7f2d20 !important;
+    }
+
+    .dashboard-demo {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 11px;
+    }
+
+    .dash-card {
+      min-height: 116px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: white;
+    }
+
+    .dash-card--dark {
+      background: var(--ink);
+      color: white;
+    }
+
+    .dash-card--sage {
+      background: var(--sage-light);
+    }
+
+    .dash-card__label {
+      display: block;
+      margin-bottom: 22px;
+      color: var(--ink-soft);
+      font-size: 8px;
+      font-weight: 750;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .dash-card--dark .dash-card__label {
+      color: rgba(255, 255, 255, 0.58);
+    }
+
+    .dash-card strong {
+      display: block;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    .dash-card small {
+      display: block;
+      margin-top: 5px;
+      color: var(--ink-soft);
+      font-size: 9px;
+    }
+
+    .dash-card--dark small {
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .dash-timeline {
+      grid-column: 1 / -1;
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--paper);
+    }
+
+    .dash-timeline > strong {
+      display: block;
+      margin-bottom: 14px;
+      font-size: 10px;
+    }
+
+    .timeline-line {
+      display: grid;
+      grid-template-columns: 46px 1fr;
+      gap: 12px;
+      font-size: 9px;
+    }
+
+    .timeline-line span:first-child {
+      color: var(--ink-soft);
+    }
+
+    .boundaries {
+      background: var(--sage);
+    }
+
+    .boundary-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+    }
+
+    .boundary-card {
+      padding: 30px;
+      border: 1px solid rgba(22, 32, 27, 0.25);
+      border-radius: var(--radius-md);
+      background: rgba(251, 250, 246, 0.56);
+    }
+
+    .boundary-card--dark {
+      background: var(--ink);
+      color: white;
+    }
+
+    .boundary-card h3 {
+      margin-bottom: 21px;
+      font-size: 22px;
+    }
+
+    .boundary-card ul {
+      display: grid;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 13px;
+    }
+
+    .boundary-card li {
+      display: grid;
+      grid-template-columns: 18px 1fr;
+      gap: 8px;
+    }
+
+    .boundary-card li::before {
+      content: "—";
+      color: var(--orange);
+    }
+
+    .roles {
+      background: var(--paper-strong);
+    }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+    }
+
+    .role-card {
+      padding: 32px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+    }
+
+    .role-card--accent {
+      background: var(--orange-light);
+    }
+
+    .role-card h3 {
+      margin-bottom: 22px;
+      font-size: 23px;
+    }
+
+    .role-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 17px 25px;
+    }
+
+    .role-list div {
+      padding-top: 12px;
+      border-top: 1px solid var(--line-strong);
+    }
+
+    .role-list strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 13px;
+    }
+
+    .role-list span {
+      color: var(--ink-soft);
+      font-size: 11px;
+    }
+
+    .direction-list {
+      display: grid;
+      gap: 0;
+    }
+
+    .direction-list div {
+      padding: 13px 0;
+      display: grid;
+      grid-template-columns: 25px 1fr;
+      border-top: 1px solid var(--line-strong);
+      column-gap: 10px;
+    }
+
+    .direction-list span {
+      grid-row: 1 / span 2;
+      padding-top: 2px;
+      color: #9e321f;
+      font-family: Georgia, serif;
+      font-size: 11px;
+      font-style: italic;
+    }
+
+    .direction-list strong {
+      font-size: 13px;
+    }
+
+    .direction-list small {
+      color: var(--ink-soft);
+      font-size: 11px;
+    }
+
+    .tech-label {
+      margin: 24px 0 0;
+      color: var(--ink-soft);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 26px;
+    }
+
+    .stack span {
+      padding: 7px 11px;
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 650;
+    }
+
+    .closing {
+      padding: 110px 0;
+      background: var(--ink);
+      color: white;
+    }
+
+    .closing__inner {
+      max-width: 920px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .closing .eyebrow {
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.58);
+    }
+
+    .closing h2 {
+      margin-bottom: 22px;
+      font-family: var(--serif);
+      font-size: clamp(43px, 6vw, 78px);
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      line-height: 1.18;
+    }
+
+    .closing h2 em {
+      color: var(--orange-light);
+    }
+
+    .closing p {
+      max-width: 610px;
+      margin: 0 auto 30px;
+      color: rgba(255, 255, 255, 0.67);
+      font-size: 17px;
+    }
+
+    footer {
+      padding: 28px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      background: var(--ink);
+      color: rgba(255, 255, 255, 0.52);
+      font-size: 11px;
+    }
+
+    .footer__inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    [data-reveal] {
+      opacity: 1;
+      transform: none;
+    }
+
+    [data-reveal].visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    @media (max-width: 960px) {
+      .hero {
+        padding-top: 62px;
+      }
+
+      .hero__layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .hero__copy,
+      .hero-stage,
+      .feature__copy,
+      .feature__visual {
+        min-width: 0;
+      }
+
+      .hero__copy {
+        max-width: 760px;
+      }
+
+      .hero-stage {
+        min-height: 540px;
+      }
+
+      .problem-grid,
+      .loop-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .architecture-grid .loop-step:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+      }
+
+      .problem-card:nth-child(2) {
+        transform: none;
+      }
+
+      .loop-step:not(:last-child)::after {
+        display: none;
+      }
+
+      .feature,
+      .feature--reverse {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 38px;
+      }
+
+      .feature--reverse .feature__copy,
+      .feature--reverse .feature__visual {
+        order: initial;
+      }
+
+      .manifesto__layout,
+      .boundary-grid,
+      .role-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .growth-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .topbar nav a {
+        display: none;
+      }
+
+      .topbar nav {
+        margin-left: auto;
+      }
+
+      .topbar__inner,
+      .container {
+        width: min(calc(100% - 28px), var(--max));
+      }
+
+      .hero {
+        padding: 45px 0 60px;
+      }
+
+      h1 {
+        font-size: 48px;
+      }
+
+      .mobile-break {
+        display: inline;
+      }
+
+      .hero-stage {
+        min-height: 430px;
+      }
+
+      .hero-stage::before {
+        width: 300px;
+        height: 300px;
+      }
+
+      .hero-stage::after {
+        width: 370px;
+        height: 370px;
+      }
+
+      .app-window {
+        transform: none;
+      }
+
+      .mini-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .mini-sidebar {
+        display: none;
+      }
+
+      .floating-tag--one {
+        top: 12px;
+        right: 0;
+      }
+
+      .floating-tag--two {
+        bottom: 14px;
+      }
+
+      section {
+        padding: 76px 0;
+      }
+
+      .problem-grid,
+      .loop-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .origin-note {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .growth-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .growth-card {
+        min-height: 290px;
+      }
+
+      .growth-card__code {
+        margin-bottom: 42px;
+      }
+
+      .roadmap-note {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .system-cycle {
+        padding: 18px;
+        border-radius: 20px;
+      }
+
+      .problem-card {
+        min-height: auto;
+      }
+
+      .problem-card__number {
+        margin-bottom: 30px;
+      }
+
+      .feature {
+        padding: 52px 0;
+      }
+
+      .demo__body {
+        padding: 16px;
+      }
+
+      .loop-demo,
+      .people-demo,
+      .dashboard-demo {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .dash-timeline {
+        grid-column: auto;
+      }
+
+      .role-list {
+        grid-template-columns: 1fr;
+      }
+
+      .footer__inner {
+        flex-direction: column;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+
+      [data-reveal] {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @media print {
+      @page {
+        margin: 13mm;
+        size: A4;
+      }
+
+      body {
+        background: white;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      body::before,
+      .topbar,
+      .hero__actions,
+      .disclaimer {
+        display: none !important;
+      }
+
+      .container {
+        width: 100%;
+      }
+
+      .hero {
+        padding: 18px 0 36px;
+      }
+
+      .hero__layout {
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+      }
+
+      h1 {
+        font-size: 43px;
+      }
+
+      .hero__lead {
+        font-size: 15px;
+      }
+
+      .hero-stage {
+        min-height: 410px;
+      }
+
+      .app-window {
+        box-shadow: none;
+        transform: none;
+      }
+
+      .floating-tag {
+        box-shadow: none;
+      }
+
+      section {
+        padding: 48px 0;
+      }
+
+      .manifesto,
+      .closing {
+        padding: 55px 0;
+      }
+
+      .feature {
+        break-inside: avoid;
+        padding: 40px 0;
+      }
+
+      .origin-note,
+      .growth-card,
+      .role-card,
+      .boundary-card,
+      .loop-step {
+        break-inside: avoid;
+      }
+
+      .demo {
+        box-shadow: none;
+      }
+
+      [data-reveal] {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <header class="topbar" id="top">
+    <div class="topbar__inner">
+      <a class="brand" href="#top" aria-label="Twila 首页">
+        <span class="brand__mark">T</span>
+        <span>Twila</span>
+      </a>
+      <nav aria-label="页面导航">
+        <a href="#why">为什么</a>
+        <a href="#architecture">核心架构</a>
+        <a href="#growth">成长领域</a>
+        <a href="demo.html">体验 Demo</a>
+      </nav>
+      <button class="print-button" type="button" onclick="window.print()">保存为 PDF</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero__layout">
+        <div class="hero__copy">
+          <p class="eyebrow">Personal AI · Growth System</p>
+          <h1 id="hero-title">不只记住你，<br>更要帮助你<br><em>成长</em>。</h1>
+          <p class="hero__lead">
+            Twila OS 是一个属于个人的 AI Growth System。它通过 Memory 持续理解一个人，通过不同领域的专业 Agent 提供帮助，再把对话、知识与行动连接成真正的成长闭环。
+          </p>
+          <div class="hero__actions">
+            <a class="button" href="#architecture">了解核心架构</a>
+            <a class="button button--ghost" href="demo.html">体验虚构 Demo</a>
+          </div>
+          <p class="hero__note"><strong>说明：</strong>本页为作品集页面。界面与所有对话、人物、目标、进度均为虚构示例。</p>
+        </div>
+
+        <div class="hero-stage" aria-label="Twila OS 对话界面示意">
+          <span class="floating-tag floating-tag--one">Memory · 理解一个人</span>
+          <span class="floating-tag floating-tag--two">Growth · 推动真实改变</span>
+          <div class="app-window">
+            <div class="app-window__bar" aria-hidden="true">
+              <i></i><i></i><i></i>
+              <span>界面示意 · 虚构数据</span>
+            </div>
+            <div class="mini-layout">
+              <aside class="mini-sidebar" aria-hidden="true">
+                <span class="mini-brand">Twila</span>
+                <div class="mini-nav">
+                  <span class="active">对话</span>
+                  <span>Loops</span>
+                  <span>实验</span>
+                  <span>人物</span>
+                  <span>自我</span>
+                  <span>状态</span>
+                </div>
+              </aside>
+              <div class="mini-chat">
+                <div class="mini-chat__title">还是想把生活捡回来</div>
+                <div class="bubble bubble--user">最近忙起来，我大概又要暂停自己的写作了。</div>
+                <div class="bubble bubble--ai">
+                  听起来你已经在替这个决定找一个熟悉的理由。之前你说写作不是为了产出，而是想保留表达自己的空间。这次是真的没有时间，还是忙起来反而让你更安心？
+                </div>
+                <div class="mini-insight">
+                  <strong>可能的一致性变化</strong>
+                  当前行动与“保留自主表达”的长期方向有些偏离。这是一条线索，不是对你下结论。
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="disclaimer" role="note">
+      <div class="container">
+        <p>页面中的“示例用户、示例人物、示例目标、示例对话与百分比”均为虚构演示数据</p>
+      </div>
+    </div>
+
+    <section id="why">
+      <div class="container">
+        <div class="section-heading" data-reveal>
+          <p class="eyebrow">01 · 起点</p>
+          <h2>AI 可以回答一个问题，却很难陪伴一个人长期成长。</h2>
+          <p>我开始构想 Twila，并不是想再做一个聊天机器人。我希望 AI 能理解一个人的经历、目标和变化，并在真正需要的时候提供持续、专业且有针对性的帮助。</p>
+        </div>
+
+        <div class="origin-note" data-reveal>
+          <span class="origin-note__label">我的起点</span>
+          <p>我一直在学习不同的事情：阅读、新技术、语言、个人理财，也在尝试架子鼓。AI 逐渐成为我学习与思考的一部分，但使用得越多，我越发现每次对话都从零开始。我不想反复重新介绍自己，也不希望有价值的讨论只停留在聊天记录里。于是，我开始构想 Twila——不是只记住过去，而是帮助我理解现在、创造未来。</p>
+        </div>
+
+        <div class="problem-grid">
+          <article class="problem-card" data-reveal>
+            <div class="problem-card__number">01</div>
+            <h3>每一次使用，都从零开始</h3>
+            <p>经历、目标、偏好和重要讨论散落在不同对话里。下一次交流时，AI 仍然不知道什么对你真正重要。</p>
+          </article>
+          <article class="problem-card" data-reveal>
+            <div class="problem-card__number">02</div>
+            <h3>工具很多，上下文彼此割裂</h3>
+            <p>阅读助手、语言老师、职业顾问和生活记录各管一部分，却没有一个系统真正理解同一个人的长期变化。</p>
+          </article>
+          <article class="problem-card" data-reveal>
+            <div class="problem-card__number">03</div>
+            <h3>得到回答，不等于获得能力</h3>
+            <p>如果知识没有进入行动，行动没有带来反馈，再好的答案也只是一次性的信息，而不是真正的成长。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="manifesto" aria-labelledby="manifesto-title">
+      <div class="container manifesto__layout">
+        <div data-reveal>
+          <p class="eyebrow">产品立场</p>
+          <blockquote class="manifesto__quote" id="manifesto-title">
+            不是替你回答，而是帮助你<em>持续获得能力</em>。
+          </blockquote>
+        </div>
+        <div class="manifesto__aside" data-reveal>
+          <p>Twila OS 想创造的既是一个了解你的长期伙伴，也是一个能够真正教会你东西的 AI Tutor。它不只保存过去，更要把长期上下文转化为当下的理解与下一步行动。</p>
+          <div class="values">
+            <div class="value">
+              <span>01</span>
+              <div><strong>Memory 不是静态档案</strong><small>持续吸收经历与反馈，并随人的变化而更新。</small></div>
+            </div>
+            <div class="value">
+              <span>02</span>
+              <div><strong>Agents 不是孤立工具</strong><small>每个专业 Agent 都共享同一个人的目标、背景与变化。</small></div>
+            </div>
+            <div class="value">
+              <span>03</span>
+              <div><strong>Growth 不是完成列表</strong><small>对话要成为知识，知识要进入行动，行动要产生新的学习。</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="loop" id="architecture">
+      <div class="container">
+        <div class="section-heading section-heading--center" data-reveal>
+          <p class="eyebrow">02 · 核心架构</p>
+          <h2>Memory、Agents、Growth，<br>构成连续的成长系统。</h2>
+          <p>真正重要的不是 Agent 的数量，而是它们能否共享同一个人的长期上下文，并把每一次交流都变成下一阶段成长的输入。</p>
+        </div>
+
+        <div class="loop-grid architecture-grid">
+          <article class="loop-step" data-reveal>
+            <div class="loop-step__icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="6" rx="7" ry="3" stroke="currentColor" stroke-width="1.6"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" stroke="currentColor" stroke-width="1.6"/></svg>
+            </div>
+            <span class="loop-step__en">Memory</span>
+            <h3>理解一个人</h3>
+            <p>持续积累经历、知识、偏好、目标与重要讨论，让 AI 不再只依赖当前对话，而是逐渐形成对人的长期理解。</p>
+          </article>
+          <article class="loop-step" data-reveal>
+            <div class="loop-step__icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="2.2" stroke="currentColor" stroke-width="1.6"/><circle cx="5" cy="5" r="2" stroke="currentColor" stroke-width="1.6"/><circle cx="19" cy="5" r="2" stroke="currentColor" stroke-width="1.6"/><circle cx="19" cy="19" r="2" stroke="currentColor" stroke-width="1.6"/><circle cx="5" cy="19" r="2" stroke="currentColor" stroke-width="1.6"/><path d="m6.5 6.5 3.5 3.5m4-3.5L10.5 10m0 4 3.5-3.5m4 0L14.5 14m0 4-3.5-3.5m-4 3.5 4-4" stroke="currentColor" stroke-width="1.3"/></svg>
+            </div>
+            <span class="loop-step__en">Agents</span>
+            <h3>提供专业能力</h3>
+            <p>不同领域的 Agent 拥有各自的任务、方法与工作方式，却共享同一套个人记忆，因而能够围绕同一个人持续协作。</p>
+          </article>
+          <article class="loop-step" data-reveal>
+            <div class="loop-step__icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 17 10 12l3 3 6-8" stroke="currentColor" stroke-width="1.6"/><path d="M15 7h4v4" stroke="currentColor" stroke-width="1.6"/></svg>
+            </div>
+            <span class="loop-step__en">Growth</span>
+            <h3>推动真实改变</h3>
+            <p>把对话转化为知识，把知识转化为行动，再把行动中的反馈写入记忆，形成持续学习与能力增长的闭环。</p>
+          </article>
+        </div>
+
+        <div class="system-cycle" data-reveal aria-label="Twila 成长闭环">
+          <span>共享个人上下文</span>
+          <i>→</i>
+          <span>专业 Agent 协作</span>
+          <i>→</i>
+          <span>现实行动与反馈</span>
+          <i>→</i>
+          <span>更新对人的理解</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="growth-areas" id="growth">
+      <div class="container">
+        <div class="section-heading" data-reveal>
+          <p class="eyebrow">03 · 成长领域</p>
+          <h2>不同成长领域，共享同一个“你”。</h2>
+          <p>Twila 的长期方向，是让不同领域的专业 Agent 围绕同一个人协作：它们各有专长，却不需要用户反复介绍自己、搬运背景或重建上下文。</p>
+        </div>
+
+        <div class="roadmap-note" data-reveal>
+          <strong>产品蓝图 · 规划方向</strong>
+          <span>以下 Agent 是 Twila OS 的愿景与后续构建方向，并非当前原型已经交付的功能。</span>
+        </div>
+
+        <div class="growth-grid">
+          <article class="growth-card" data-reveal>
+            <span class="growth-card__code">READING · 01</span>
+            <h3>阅读 Agent</h3>
+            <p>不只是保存读书笔记，而是围绕观点持续讨论，把一本书与其他知识连接起来，并帮助你把阅读真正应用到现实生活中。</p>
+            <div class="growth-card__focus">观点讨论 · 知识联系 · 现实应用</div>
+          </article>
+          <article class="growth-card growth-card--sage" data-reveal>
+            <span class="growth-card__code">LANGUAGE · 02</span>
+            <h3>语言学习 Agent</h3>
+            <p>像一位长期了解你的老师，制定训练计划、纠正表达，并根据你的薄弱环节与学习反馈不断调整教学方式。</p>
+            <div class="growth-card__focus">训练计划 · 表达纠正 · 自适应教学</div>
+          </article>
+          <article class="growth-card growth-card--dark" data-reveal>
+            <span class="growth-card__code">FINANCE · 03</span>
+            <h3>个人财务 Agent</h3>
+            <p>帮助理解金融与投资知识，建立更清晰的财务认知和判断框架，而不只是记录收入、支出与资产数字。</p>
+            <div class="growth-card__focus">财务认知 · 投资学习 · 长期判断</div>
+          </article>
+          <article class="growth-card growth-card--yellow" data-reveal>
+            <span class="growth-card__code">MUSIC · 04</span>
+            <h3>音乐学习 Agent</h3>
+            <p>根据目标制定练习计划，帮助理解乐理、拆解难点，并通过持续反馈提升实际演奏能力，而不只是观看教程。</p>
+            <div class="growth-card__focus">练习计划 · 乐理理解 · 演奏反馈</div>
+          </article>
+          <article class="growth-card" data-reveal>
+            <span class="growth-card__code">CAREER · 05</span>
+            <h3>职业发展 Agent</h3>
+            <p>理解你的经历、能力和目标，帮助探索职业方向、积累可迁移的专业能力，并在真实选择中做出更清晰的决策。</p>
+            <div class="growth-card__focus">方向探索 · 能力积累 · 职业决策</div>
+          </article>
+          <article class="growth-card growth-card--orange" data-reveal>
+            <span class="growth-card__code">PERSONAL · 06</span>
+            <h3>个人成长 Agent</h3>
+            <p>通过长期对话与经历积累，帮助观察自己的变化、理解反复出现的思考方式，并重新审视目标与行动。</p>
+            <div class="growth-card__focus">自我理解 · 模式觉察 · 目标复盘</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="features" id="features">
+      <div class="container">
+        <div class="section-heading" data-reveal>
+          <p class="eyebrow">04 · 当前原型</p>
+          <h2>已经跑通的第一步：让理解进入行动。</h2>
+          <p>当前原型先验证 Memory 与 Growth 的基础闭环：AI 如何长期理解一个人，如何提出可纠正的记录，以及对话怎样进入问题、行动与反馈。</p>
+        </div>
+
+        <article class="feature" data-reveal>
+          <div class="feature__copy">
+            <span class="feature__tag">对话 · Consistency</span>
+            <h3>在自然的聊天里，看见一致与不一致</h3>
+            <p>Twila 首先是一个好好聊天的对象。只有在必要时，它才会结合你的长期方向，轻轻指出当前行动里可能存在的变化。</p>
+            <ul class="feature__points">
+              <li>引用与当前话题真正相关的历史</li>
+              <li>把矛盾描述为“可能的变化”，而非结论</li>
+              <li>只指出哪里不一致，不替用户做决定</li>
+            </ul>
+          </div>
+          <div class="feature__visual">
+            <div class="demo" aria-label="对话与一致性提示示例">
+              <div class="demo__top"><strong>对话</strong><span>虚构示例</span></div>
+              <div class="demo__body">
+                <div class="demo-chat">
+                  <div class="chat-row chat-row--user">
+                    <div class="chat-bubble">这周任务太满了，我准备把每周的写作时间取消掉，等忙完再说。</div>
+                  </div>
+                  <div class="chat-row">
+                    <span class="avatar">T</span>
+                    <div class="chat-bubble">你之前提过，写作不是为了交出一篇文章，而是想保留一个不被打断的表达空间。现在这个决定和它有一点不一致。不过最近确实很忙，你更在意的是时间不够，还是暂时停下来反而更轻松？</div>
+                  </div>
+                </div>
+                <div class="insight-card">
+                  <div class="insight-card__label">可能的一致性变化 · 需用户确认</div>
+                  <p>当前行动：暂缓每周写作<br>关联方向：保留稳定的自主表达时间</p>
+                  <small>这只是帮助思考的线索，不代表 AI 对用户作出判断。</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="feature feature--reverse" data-reveal>
+          <div class="feature__copy">
+            <span class="feature__tag">自我模型 · Self Model</span>
+            <h3>把“我是谁”拆成事实、假设与证据</h3>
+            <p>Twila 不把 AI 的推测写成定论。客观事实、尚未验证的假设与支持或反驳它们的证据，会被放在不同层里。</p>
+            <ul class="feature__points">
+              <li>假设拥有置信度和状态，可以更新或推翻</li>
+              <li>新证据会改变判断，而不是不断强化旧标签</li>
+              <li>区分“发生过什么”和“这意味着什么”</li>
+            </ul>
+          </div>
+          <div class="feature__visual">
+            <div class="demo" aria-label="自我模型界面示例">
+              <div class="demo__top"><strong>自我模型</strong><span>虚构示例</span></div>
+              <div class="demo__body">
+                <div class="model-tabs"><span>事实</span><span class="selected">假设</span><span>证据</span></div>
+                <div class="hypothesis">
+                  <div class="hypothesis__meta"><span>假设 #07 · 卡点</span><span>活跃</span></div>
+                  <h4>同时承担太多承诺时，可能会用“忙碌”换来确定感。</h4>
+                  <div class="confidence">
+                    <div class="confidence__bar"><i></i></div>
+                    <strong>72%</strong>
+                  </div>
+                  <div class="evidence-list">
+                    <strong>相关证据 · 3 条</strong>
+                    <p>示例记录 A：临时接下额外任务后，主动推迟了原定计划。</p>
+                    <p>示例记录 B：空闲时间增加时，反而反复寻找新的待办。</p>
+                    <p>示例记录 C：一次没有安排的周末，被描述为“有点空”。</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="feature" data-reveal>
+          <div class="feature__copy">
+            <span class="feature__tag">Open Loops · 未结事项</span>
+            <h3>把悬在脑海里的问题，放到一个看得见的地方</h3>
+            <p>不是所有事情都需要立刻变成任务。有些问题只是还没想清楚。Twila 用 Loops 保存这些开放问题，并追踪它们怎样被讨论、卡住、拆分或决定。</p>
+            <ul class="feature__points">
+              <li>记录状态、已有思考和下一步</li>
+              <li>长时间未推进时，在相关对话中自然提醒</li>
+              <li>区分“还没决定”与“准备尝试的实验”</li>
+            </ul>
+          </div>
+          <div class="feature__visual">
+            <div class="demo" aria-label="开放问题界面示例">
+              <div class="demo__top"><strong>Open Loops</strong><span>虚构示例</span></div>
+              <div class="demo__body">
+                <div class="loop-demo">
+                  <div class="loop-item">
+                    <span class="status">在想 · 3 天前</span>
+                    <h4>要不要重新安排每周的独处时间？</h4>
+                    <p>担心日程太满后，又只剩被动恢复。</p>
+                  </div>
+                  <div class="loop-item loop-item--featured">
+                    <span class="status status--green">推进中 · 示例问题</span>
+                    <h4>是否接受一个需要频繁出差的新机会？</h4>
+                    <p>已识别：机会本身有吸引力，但对稳定创作时间存在影响。</p>
+                    <div class="loop-item__next">
+                      <span class="status">下一步</span>
+                      <p>先写出最在意的三个生活条件，再和机会逐项对照。</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="feature feature--reverse" data-reveal>
+          <div class="feature__copy">
+            <span class="feature__tag">Experiments · 行为实验</span>
+            <h3>先小范围试一试，再决定相信什么</h3>
+            <p>当想法变成具体行动，Twila 可以帮助建立一个有假设、有周期、有结果的实验。不是打卡，而是通过真实结果修正判断。</p>
+            <ul class="feature__points">
+              <li>同时写清行动与它想验证的假设</li>
+              <li>支持每日、每周或手动跟进</li>
+              <li>结果分为有效、部分有效、无效</li>
+            </ul>
+          </div>
+          <div class="feature__visual">
+            <div class="demo" aria-label="实验界面示例">
+              <div class="demo__top"><strong>Experiments</strong><span>虚构示例</span></div>
+              <div class="demo__body">
+                <div class="experiment-card">
+                  <div class="experiment-card__title">
+                    <h4>接下来 7 天，每天起床后自由写作 15 分钟</h4>
+                    <span class="pill">已完成 · 部分有效</span>
+                  </div>
+                  <dl>
+                    <div><dt>想验证</dt><dd>是否能在不追求产出的情况下，恢复稳定的表达习惯。</dd></div>
+                    <div><dt>跟进方式</dt><dd>每天 · 记录是否完成与主观状态</dd></div>
+                    <div><dt>实际结果</dt><dd>7 天中完成 5 天；完成后的两天更容易进入工作状态。</dd></div>
+                    <div><dt>下一步</dt><dd>把时长缩短到 10 分钟，再测试一周。</dd></div>
+                  </dl>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="feature" data-reveal>
+          <div class="feature__copy">
+            <span class="feature__tag">People · 重要关系</span>
+            <h3>记住一个人，也记住关系如何变化</h3>
+            <p>重要关系会持续影响我们的选择。Twila 可以保存人物背景、沟通方式、互动经历和阶段变化，同时把 AI 对人物的判断单独标注为假设。</p>
+            <ul class="feature__points">
+              <li>用时间线记录互动、冲突、和解或疏远</li>
+              <li>区分客观信息、行为观察和 AI 推测</li>
+              <li>允许用户纠正，不把过时信息当成事实</li>
+            </ul>
+          </div>
+          <div class="feature__visual">
+            <div class="demo" aria-label="人物档案界面示例">
+              <div class="demo__top"><strong>人物档案</strong><span>完全虚构</span></div>
+              <div class="demo__body">
+                <div class="people-demo">
+                  <div class="person-card">
+                    <div class="person-card__portrait">A</div>
+                    <h4>示例人物 A</h4>
+                    <p>导师 · 熟悉</p>
+                  </div>
+                  <div class="person-detail">
+                    <div class="person-detail__row">
+                      <span class="person-detail__label">沟通特点</span>
+                      <span class="person-detail__value">直接、信息密度高，更习惯先讨论结论。</span>
+                    </div>
+                    <div class="person-detail__row">
+                      <span class="person-detail__label">最近互动</span>
+                      <span class="person-detail__value">一次讨论中，主动询问了长期方向，而非眼前绩效。</span>
+                    </div>
+                    <div class="person-detail__row person-prediction">
+                      <span class="person-detail__label">AI 假设 · 58% · 非事实</span>
+                      <span class="person-detail__value">可能更看重可长期复用的能力积累。</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="feature feature--reverse" data-reveal>
+          <div class="feature__copy">
+            <span class="feature__tag">状态与轨迹 · Overview</span>
+            <h3>从零散记录中，看见阶段与变化</h3>
+            <p>状态页汇总目标、现实约束与长期方向；时间线则保留重要事件和认知变化。它们让“我最近怎么了”不再只能凭感觉回答。</p>
+            <ul class="feature__points">
+              <li>目标与现实限制同时呈现</li>
+              <li>重要事件、假设更新和实验结果进入时间线</li>
+              <li>支持导入旧记录，建立初始上下文</li>
+            </ul>
+          </div>
+          <div class="feature__visual">
+            <div class="demo" aria-label="个人状态与时间线界面示例">
+              <div class="demo__top"><strong>状态与轨迹</strong><span>虚构示例</span></div>
+              <div class="demo__body">
+                <div class="dashboard-demo">
+                  <div class="dash-card dash-card--dark">
+                    <span class="dash-card__label">示例目标</span>
+                    <strong>建立更稳定的创作节奏</strong>
+                    <small>季度方向 · 虚构记录</small>
+                  </div>
+                  <div class="dash-card dash-card--sage">
+                    <span class="dash-card__label">示例约束</span>
+                    <strong>工作日可自由支配约 2 小时</strong>
+                    <small>需要避免同时开启过多承诺</small>
+                  </div>
+                  <div class="dash-card">
+                    <span class="dash-card__label">进行中</span>
+                    <strong>2 个 Loops · 1 个实验</strong>
+                    <small>仅用于界面展示</small>
+                  </div>
+                  <div class="dash-card">
+                    <span class="dash-card__label">最近更新</span>
+                    <strong>假设 #07 的置信度下降</strong>
+                    <small>因为出现了一条相反证据</small>
+                  </div>
+                  <div class="dash-timeline">
+                    <strong>时间线示例</strong>
+                    <div class="timeline-line"><span>示例日</span><span>记录了一次重要选择，以及当时的考虑。</span></div>
+                    <div class="timeline-line"><span>示例日</span><span>一个实验完成：结果不是全有或全无。</span></div>
+                    <div class="timeline-line"><span>示例日</span><span>一项旧假设被用户主动修正。</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="boundaries" id="responsibility">
+      <div class="container">
+        <div class="section-heading" data-reveal>
+          <p class="eyebrow">05 · 设计边界</p>
+          <h2>越了解一个人，越需要克制。</h2>
+          <p>Twila 处理的是高度个人化的内容。因此产品不仅考虑“AI 能做什么”，也明确它不应该做什么。</p>
+        </div>
+
+        <div class="boundary-grid">
+          <article class="boundary-card" data-reveal>
+            <h3>Twila 会做</h3>
+            <ul>
+              <li>记住与当前对话真正相关的历史</li>
+              <li>把观察写成可调整、可验证的假设</li>
+              <li>在有证据时更新判断，也允许判断被推翻</li>
+              <li>把决定权留给用户，支持确认、编辑与纠正</li>
+              <li>提示可能的不一致，但不替用户选择行动</li>
+            </ul>
+          </article>
+          <article class="boundary-card boundary-card--dark" data-reveal>
+            <h3>Twila 不会做</h3>
+            <ul>
+              <li>把一次对话或一种情绪固化成人格标签</li>
+              <li>把 AI 的推测当作已经确认的事实</li>
+              <li>用“我是为你好”的语气说教或替用户决策</li>
+              <li>假装自己能够诊断或治疗心理、医疗问题</li>
+              <li>为了显得理解用户而强行制造深刻感</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="roles">
+      <div class="container">
+        <div class="section-heading" data-reveal>
+          <p class="eyebrow">06 · 项目演进</p>
+          <h2>从当前原型，<br>走向新的个人 AI <span class="keep-together">使用方式</span>。</h2>
+          <p>当前版本已经验证了长期上下文、结构化理解和行动反馈的基础闭环。下一阶段，是让不同成长领域的 Agent 接入同一套个人记忆，并围绕真实变化持续协作。</p>
+        </div>
+
+        <div class="role-grid">
+          <article class="role-card" data-reveal>
+            <h3>当前原型覆盖</h3>
+            <div class="role-list">
+              <div><strong>Memory 基础</strong><span>对话、人物、重要事件、目标、自我模型与证据沉淀</span></div>
+              <div><strong>Growth 闭环</strong><span>未决问题、行为实验、复盘反馈与时间线</span></div>
+              <div><strong>产品与体验</strong><span>产品定位、信息架构、对话体验与多端适配</span></div>
+              <div><strong>端到端实现</strong><span>AI 工作流、前后端接口、数据模型与云端部署</span></div>
+            </div>
+          </article>
+          <article class="role-card role-card--accent" data-reveal>
+            <h3>接下来要构建的</h3>
+            <div class="direction-list">
+              <div><span>01</span><strong>共享个人上下文</strong><small>让所有 Agent 理解同一套经历、目标与变化</small></div>
+              <div><span>02</span><strong>专业成长 Agents</strong><small>把领域知识转化为持续、个性化的教学与反馈</small></div>
+              <div><span>03</span><strong>可验证的 Growth</strong><small>通过行动与结果检验 AI 是否真正帮助了用户成长</small></div>
+            </div>
+            <p class="tech-label">当前技术构成</p>
+            <div class="stack">
+              <span>Next.js</span>
+              <span>React</span>
+              <span>TypeScript</span>
+              <span>Supabase</span>
+              <span>AI 结构化输出</span>
+              <span>Vercel</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing">
+      <div class="container closing__inner" data-reveal>
+        <p class="eyebrow">Twila · 产品愿景</p>
+        <h2>不是只记住过去，<br>而是<em>帮助创造未来</em>。</h2>
+        <p>Twila 始于我对个人成长的需求，也希望成为一种新的个人 AI 使用方式：让 AI 不再只是随时回答问题的工具，而是能够长期理解、持续协作，并真正帮助人获得能力的系统。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer__inner">
+      <span>Twila OS · 个人 AI Growth System</span>
+      <span>本页为作品集演示 · 全部人物、对话、数据与百分比均为虚构</span>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const topbar = document.querySelector(".topbar");
+      const onScroll = () => topbar.classList.toggle("scrolled", window.scrollY > 12);
+      onScroll();
+      window.addEventListener("scroll", onScroll, { passive: true });
+
+      const revealItems = document.querySelectorAll("[data-reveal]");
+      if (!("IntersectionObserver" in window)) {
+        revealItems.forEach((item) => item.classList.add("visible"));
+        return;
+      }
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      revealItems.forEach((item) => observer.observe(item));
+    })();
+  </script>
+</body>
+</html>
